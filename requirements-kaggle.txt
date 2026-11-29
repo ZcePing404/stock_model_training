@@ -1,0 +1,11 @@
+# Native Kaggle dependencies (informational; do not pip install this file in a running notebook).
+# Use fresh native libraries, then preflight checks record actual versions.
+numpy
+pandas
+scipy
+scikit-learn
+xgboost
+optuna
+torch
+tqdm
+matplotlib

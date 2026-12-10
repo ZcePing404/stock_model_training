@@ -7,7 +7,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import config
-from generate_charts import save
+from scripts.generate_charts import save
 
 
 def plot_group(tickers, horizon, window, models, kinds, best):

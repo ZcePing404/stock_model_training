@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 import sys, json
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
 import pandas as pd
 import numpy as np
 import config
@@ -8,8 +12,6 @@ from src.features.technical import engineering
 from src.features.additional import build_features, ADDITIONAL_FEATURES
 from src.utils.integrity import write_json, read_json, verify, sha
 
-ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT))
 
 def main():
     tickers = config.ticker_list()
@@ -57,10 +59,10 @@ def main():
     raw = raw.loc[raw.date.isin(common)].sort_values(['ticker','date']).reset_index(drop=True)
     raw.to_csv(config.PROCESSED_DIR/'aligned_ohlcv.csv',index=False)
     stock_audit = pd.DataFrame(audit);stock_audit['missing_after']=0;stock_audit['removed_common_dates'] = len(expected_dates) - len(common);stock_audit.to_csv(audit_dir/'stock_ohlcv_missing_audit.csv',index=False)
-    print('Computing original Base features on 20 stocks...',flush=True)
+    print('Computing base features on 20 stocks...',flush=True)
 
     base_features,names = engineering(raw.drop(columns=['raw_close']),tickers,config.MARKET_TICKER)
-    if len(names) != 188 : raise ValueError(f'Base feature compatibility broken; expected 188, received {len(names)}')
+    if len(names) != 188 : raise ValueError(f'Base feature count mismatch; expected 188, received {len(names)}')
     print('Computing 8 additional features...',flush=True)
 
     newer = build_features(raw)
@@ -108,7 +110,7 @@ def main():
                   'origin':['base']*188+['additional']*8}).to_csv(config.FEATURES_FILE,index=False)
     
     metadata = {'n_tickers':len(tickers),'tickers':tickers,'market_only':config.MARKET_TICKER,
-              'n_features':config.FEATURE_COUNT,'old_features':188,'additional_features':ADDITIONAL_FEATURES,
+              'n_features':config.FEATURE_COUNT,'base_features':188,'additional_features':ADDITIONAL_FEATURES,
               'n_trading_dates':len(dates),'first_date':str(dates.min().date()),
               'last_date':str(dates.max().date()),'first_model_origin':str(dates[min_origin_idx].date()),
               'train_end_exclusive':config.TRAIN_END,'validation_end_exclusive':config.VALIDATION_END,

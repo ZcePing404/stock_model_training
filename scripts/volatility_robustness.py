@@ -206,12 +206,26 @@ def charts(table, spy, thresholds, destination, horizons, cohort):
         fig.tight_layout(rect=(0,.06,1,.94)); fig.savefig(destination/filename,dpi=300); plt.close(fig)
     fig, ax = plt.subplots(figsize=(max(6,1.0*len(horizons)+2), 6))
     rank = table.pivot(index=['model','regime'], columns='horizon_days', values='rmse_rank').reindex(index=pd.MultiIndex.from_product([MODELS,REGIMES]),columns=horizons)
-    im = ax.imshow(rank.to_numpy(dtype=float), cmap='RdYlGn_r', vmin=1,vmax=4,aspect='auto')
-    for i in range(len(rank)):
-        for j in range(len(horizons)):
-            v=rank.iloc[i,j]; ax.text(j,i,'—' if pd.isna(v) else f'{v:.0f}',ha='center',va='center',fontsize=9)
-    ax.set(xticks=range(len(horizons)),xticklabels=[f'{h}d' for h in horizons],yticks=range(len(rank)),yticklabels=[f'{m} | {r}' for m,r in rank.index],title='RMSE rank within each horizon and regime (1 = lowest)')
-    fig.colorbar(im,ax=ax,ticks=[1,2,3,4]); fig.tight_layout(); fig.savefig(destination/'rmse_rank_heatmap.png',dpi=300); plt.close(fig)
+    # Discrete, muted blue palette: darker shades indicate better RMSE ranks.
+    from matplotlib.colors import ListedColormap, BoundaryNorm
+    cmap = ListedColormap(['#203752', '#6E8DA8', '#A8B9CC', '#E1E5E9'])
+    cmap.set_bad('#FFFFFF')
+    norm = BoundaryNorm([0.5, 1.5, 2.5, 3.5, 4.5], cmap.N)
+    im = ax.imshow(rank.to_numpy(dtype=float), cmap=cmap, norm=norm,
+                   aspect='auto', interpolation='nearest')
+    # Subtle white cell borders; no rank numbers inside the cells.
+    ax.set_xticks(np.arange(-0.5, len(horizons), 1), minor=True)
+    ax.set_yticks(np.arange(-0.5, len(rank), 1), minor=True)
+    ax.grid(which='minor', color='white', linewidth=0.8)
+    ax.tick_params(which='minor', bottom=False, left=False)
+    ax.set(xticks=range(len(horizons)), xticklabels=[f'{h}d' for h in horizons],
+           yticks=range(len(rank)), yticklabels=[f'{m} | {r}' for m,r in rank.index],
+           title='RMSE rank within each horizon and regime')
+    cbar = fig.colorbar(im, ax=ax, ticks=[1, 2, 3, 4], drawedges=True)
+    cbar.set_label('RMSE rank')
+    fig.tight_layout()
+    fig.savefig(destination/'rmse_rank_heatmap.png', dpi=300)
+    plt.close(fig)
 
 
 def main():

@@ -24,7 +24,7 @@ def rank(panel,horizon,rows,max_rows=None,seed=config.SEED):
 
 
 def selection(panel,h,phase,mode):
-    """Select one of the four agreed modes using the original 196-feature ranking."""
+    """Select one of the four agreed modes using the fitted-period 196-feature ranking."""
     if mode==f'all_{config.FEATURE_COUNT}':
         if len(panel.names)!=config.FEATURE_COUNT: raise ValueError('Unexpected feature count')
         return np.arange(config.FEATURE_COUNT,dtype=int)
